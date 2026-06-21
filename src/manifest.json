@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Regex Finder",
+  "version": "1.0.0",
+  "description": "Find regex patterns on any webpage with highlighting and side panel navigation.",
+  "permissions": ["storage", "sidePanel", "activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Regex Finder"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "css": ["content/highlight.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
