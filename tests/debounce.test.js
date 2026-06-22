@@ -49,4 +49,15 @@ describe('debounce', () => {
     await new Promise(resolve => setTimeout(resolve, 40));
     assert.strictEqual(fn.mock.callCount(), 1, 'should fire after reset delay');
   });
+
+  it('cancel() prevents the pending invocation from firing', async () => {
+    const fn = mock.fn();
+    const debounced = debounce(fn, 50);
+
+    debounced();
+    debounced.cancel();
+
+    await new Promise(resolve => setTimeout(resolve, 70));
+    assert.strictEqual(fn.mock.callCount(), 0, 'should not call after cancel');
+  });
 });
