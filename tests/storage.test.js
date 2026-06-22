@@ -3,6 +3,7 @@ import assert from 'node:assert';
 
 // Mock chrome.storage.local before importing the module
 global.chrome = {
+  runtime: {},
   storage: {
     local: {
       get: mock.fn((keys, callback) => callback({ regexHistory: [] })),

@@ -14,9 +14,13 @@ const STORAGE_KEY = 'regexHistory';
  * @returns {Promise<HistoryEntry[]>}
  */
 function getHistory() {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     chrome.storage.local.get([STORAGE_KEY], (result) => {
-      resolve(result[STORAGE_KEY] || []);
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message));
+      } else {
+        resolve(result[STORAGE_KEY] || []);
+      }
     });
   });
 }
@@ -42,8 +46,14 @@ function addPattern(pattern, flags) {
       ...filtered,
     ].slice(0, MAX_HISTORY);
 
-    return new Promise((resolve) => {
-      chrome.storage.local.set({ [STORAGE_KEY]: updated }, resolve);
+    return new Promise((resolve, reject) => {
+      chrome.storage.local.set({ [STORAGE_KEY]: updated }, () => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+        } else {
+          resolve();
+        }
+      });
     });
   });
 }
@@ -54,8 +64,14 @@ function addPattern(pattern, flags) {
  * @returns {Promise<void>}
  */
 function clearHistory() {
-  return new Promise((resolve) => {
-    chrome.storage.local.set({ [STORAGE_KEY]: [] }, resolve);
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.set({ [STORAGE_KEY]: [] }, () => {
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message));
+      } else {
+        resolve();
+      }
+    });
   });
 }
 
