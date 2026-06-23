@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex Finder</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- Normal state (default) -->
+  <div id="normal-state">
+    <div class="search-area">
+      <div class="input-row">
+        <input
+          type="text"
+          id="regex-input"
+          class="regex-input"
+          placeholder="Enter regex pattern..."
+          autofocus
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="match-count" class="match-count" aria-live="polite">0/0</div>
+
+      <div id="error-message" class="error-message" role="alert" aria-live="assertive"></div>
+      <div id="cap-warning" class="cap-warning" role="status">1000+ matches — only first 1000 shown</div>
+    </div>
+
+    <div class="flags-row" role="group" aria-label="Regex flags">
+      <label class="flag-checkbox" title="Global — find all matches, not just the first">
+        <input type="checkbox" id="flag-g" checked /> g
+      </label>
+      <label class="flag-checkbox" title="Case-insensitive matching">
+        <input type="checkbox" id="flag-i" checked /> i
+      </label>
+      <label class="flag-checkbox" title="Multiline — ^ and $ match line boundaries">
+        <input type="checkbox" id="flag-m" /> m
+      </label>
+      <label class="flag-checkbox" title="Dotall — . matches newline characters">
+        <input type="checkbox" id="flag-s" /> s
+      </label>
+      <label class="flag-checkbox" title="Unicode — treat pattern and text as Unicode">
+        <input type="checkbox" id="flag-u" /> u
+      </label>
+    </div>
+
+    <div class="actions-row">
+      <div class="nav-group">
+        <button id="prev-btn" class="btn btn-nav" title="Previous match (Shift+Enter)" disabled>&#9650;</button>
+        <span id="position-label" class="position-label">0 / 0</span>
+        <button id="next-btn" class="btn btn-nav" title="Next match (Enter)" disabled>&#9660;</button>
+      </div>
+      <button id="panel-btn" class="btn btn-panel" title="Open side panel with all match details">
+        Open in Panel
+      </button>
+    </div>
+
+    <div class="history-section">
+      <div class="history-header">
+        <span class="history-label">Recent</span>
+        <button id="clear-history-btn" class="btn btn-text">Clear</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
+  </div>
+
+  <!-- Restricted page state (hidden by default) -->
+  <div id="restricted-state" class="restricted-state hidden">
+    <p class="restricted-message">
+      This page cannot be scripted. Paste text below to search with regex.
+    </p>
+    <textarea
+      id="paste-area"
+      class="paste-area"
+      placeholder="Paste text here..."
+      spellcheck="false"
+    ></textarea>
+    <div class="restricted-search-row">
+      <input
+        type="text"
+        id="restricted-input"
+        class="regex-input"
+        placeholder="Enter regex pattern..."
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <button id="restricted-search-btn" class="btn btn-primary">Search</button>
+    </div>
+    <div id="restricted-error" class="error-message" role="alert" aria-live="assertive"></div>
+    <div id="restricted-results" class="restricted-results"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
