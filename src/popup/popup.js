@@ -158,7 +158,7 @@ async function sendSearch(pattern, flags) {
   try {
     const response = await chrome.tabs.sendMessage(
       targetTabId,
-      buildMessage('SEARCH', { regex: pattern, flags })
+      buildMessage(MSG_TYPES.SEARCH, { regex: pattern, flags })
     );
 
     if (response && response.payload) {
@@ -166,6 +166,10 @@ async function sendSearch(pattern, flags) {
       updateMatchCount(response.payload.count, response.payload.capped, response.payload.error || null);
       if (response.payload.count > 0) {
         await sendNavigate(currentMatchIndex);
+      }
+      // Save to history on successful search
+      if (!response.payload.error) {
+        saveToHistory();
       }
     }
   } catch (err) {
@@ -180,7 +184,7 @@ async function sendNavigate(index) {
   try {
     const response = await chrome.tabs.sendMessage(
       tabId,
-      buildMessage('NAVIGATE', { index })
+      buildMessage(MSG_TYPES.NAVIGATE, { index })
     );
     if (response && response.payload) {
       currentMatchIndex = response.payload.index;
@@ -473,10 +477,15 @@ elements.restrictedInput.addEventListener('keydown', (e) => {
   }
 });
 
-// Save history on popup unload
+// Save history and clear highlights on popup unload
 window.addEventListener('beforeunload', () => {
   debouncedSearch.cancel();
   saveToHistory();
+  // Clear highlights on the page when popup closes (unless panel is open)
+  if (tabId) {
+    chrome.tabs.sendMessage(tabId, buildMessage(MSG_TYPES.CLEAR, {}))
+      .catch(() => {});
+  }
 });
 
 // Also save on visibility change (backup for Chromium popup lifecycle)
@@ -484,6 +493,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     debouncedSearch.cancel();
     saveToHistory();
+    if (tabId) {
+      chrome.tabs.sendMessage(tabId, buildMessage(MSG_TYPES.CLEAR, {}))
+        .catch(() => {});
+    }
   }
 });
 

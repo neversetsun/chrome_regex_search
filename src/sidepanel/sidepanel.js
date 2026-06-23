@@ -6,7 +6,7 @@
  * @module sidepanel
  */
 import { debounce } from '../lib/debounce.js';
-import { buildMessage } from '../lib/messages.js';
+import { buildMessage, MSG_TYPES } from '../lib/messages.js';
 
 // ── DOM References ──
 const $ = (id) => document.getElementById(id);
@@ -234,13 +234,13 @@ async function sendSearch(pattern, flags) {
     // First, send SEARCH to perform highlighting and get count
     await chrome.tabs.sendMessage(
       targetTabId,
-      buildMessage('SEARCH', { regex: pattern, flags })
+      buildMessage(MSG_TYPES.SEARCH, { regex: pattern, flags })
     );
 
     // Then, get match details for the results list
     const detailsResponse = await chrome.tabs.sendMessage(
       targetTabId,
-      buildMessage('GET_MATCH_DETAILS', { regex: pattern, flags })
+      buildMessage(MSG_TYPES.GET_MATCH_DETAILS, { regex: pattern, flags })
     );
 
     if (detailsResponse && detailsResponse.payload) {
@@ -286,7 +286,7 @@ async function sendNavigate(index) {
   try {
     const response = await chrome.tabs.sendMessage(
       tabId,
-      buildMessage('NAVIGATE', { index })
+      buildMessage(MSG_TYPES.NAVIGATE, { index })
     );
     if (response && response.payload) {
       currentMatchIndex = response.payload.index;
@@ -371,16 +371,33 @@ function toggleFlagsPanel() {
 
 // ── Init ──
 
+function isRestrictedUrl(url) {
+  return /^(chrome|chrome-extension|edge|about):\/\//i.test(url) ||
+         /^https:\/\/chromewebstore\.google\.com\//i.test(url);
+}
+
 async function init() {
   // Get active tab
+  let isRestricted = false;
   try {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab = tabs[0];
     if (tab) {
       tabId = tab.id;
+      if (isRestrictedUrl(tab.url || '')) {
+        isRestricted = true;
+      }
     }
   } catch (err) {
     // Tab API failed
+  }
+
+  if (isRestricted) {
+    elements.resultsList.innerHTML = '<div class="empty-state">Content scripts are not allowed on this restricted page (chrome:// or similar).</div>';
+    elements.regexInput.disabled = true;
+    elements.regexInput.placeholder = 'Search unavailable on this page';
+    elements.flagsToggle.disabled = true;
+    return;
   }
 
   // Restore session state from popup
@@ -428,6 +445,15 @@ elements.regexInput.addEventListener('keydown', (e) => {
 // Navigation buttons
 elements.prevBtn.addEventListener('click', goPrev);
 elements.nextBtn.addEventListener('click', goNext);
+
+// Clear highlights when side panel closes
+window.addEventListener('beforeunload', () => {
+  debouncedSearch.cancel();
+  if (tabId) {
+    chrome.tabs.sendMessage(tabId, buildMessage(MSG_TYPES.CLEAR, {}))
+      .catch(() => {});
+  }
+});
 
 // ── Start ──
 init();
