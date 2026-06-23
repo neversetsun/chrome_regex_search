@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex Finder — Panel</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <!-- Compact toolbar -->
+  <div class="toolbar">
+    <div class="input-row">
+      <input
+        type="text"
+        id="regex-input"
+        class="regex-input"
+        placeholder="Enter regex pattern..."
+        autofocus
+        spellcheck="false"
+        autocomplete="off"
+      />
+      <button id="flags-toggle" class="btn btn-flags-toggle" title="Toggle regex flags (g, i, m, s, u)" aria-expanded="false" aria-controls="flags-panel">
+        Flags <span class="flags-toggle-arrow">&#9660;</span>
+      </button>
+    </div>
+
+    <div id="error-message" class="error-message" role="alert" aria-live="assertive"></div>
+    <div id="cap-warning" class="cap-warning" role="status">1000+ matches — only first 1000 shown</div>
+
+    <!-- Collapsible flags panel -->
+    <div id="flags-panel" class="flags-panel hidden" role="group" aria-label="Regex flags">
+      <label class="flag-checkbox" title="Global — find all matches, not just the first">
+        <input type="checkbox" id="flag-g" checked /> <span class="flag-label">g</span><span class="flag-desc">&mdash; Global</span>
+      </label>
+      <label class="flag-checkbox" title="Case-insensitive matching">
+        <input type="checkbox" id="flag-i" checked /> <span class="flag-label">i</span><span class="flag-desc">&mdash; Case-insensitive</span>
+      </label>
+      <label class="flag-checkbox" title="Multiline — ^ and $ match line boundaries">
+        <input type="checkbox" id="flag-m" /> <span class="flag-label">m</span><span class="flag-desc">&mdash; Multiline</span>
+      </label>
+      <label class="flag-checkbox" title="Dotall — . matches newline characters">
+        <input type="checkbox" id="flag-s" /> <span class="flag-label">s</span><span class="flag-desc">&mdash; Dotall</span>
+      </label>
+      <label class="flag-checkbox" title="Unicode — treat pattern and text as Unicode">
+        <input type="checkbox" id="flag-u" /> <span class="flag-label">u</span><span class="flag-desc">&mdash; Unicode</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Navigation bar -->
+  <div class="nav-bar">
+    <button id="prev-btn" class="btn btn-nav" title="Previous match (Shift+Enter)" disabled>&#9664;</button>
+    <span id="match-counter" class="match-counter">0 matches</span>
+    <button id="next-btn" class="btn btn-nav" title="Next match (Enter)" disabled>&#9654;</button>
+  </div>
+
+  <!-- Results list -->
+  <div id="results-list" class="results-list">
+    <div class="empty-state">Enter a regex pattern to search</div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
