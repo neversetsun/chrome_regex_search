@@ -1,0 +1,14 @@
+/* src/content/highlight.css */
+
+mark[data-regex-finder] {
+  background-color: #FFEB3B;
+  color: inherit;
+  border-radius: 2px;
+  padding: 1px 0;
+  transition: background-color 150ms ease;
+}
+
+mark[data-regex-finder].regex-finder--active {
+  background-color: #FF9800;
+  color: #fff;
+}
