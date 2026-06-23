@@ -164,7 +164,7 @@
   // --- Messaging ---
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (!message || !message.type) return;
+    if (!message || !message.type || !message.payload) return;
 
     switch (message.type) {
       case 'SEARCH': {
